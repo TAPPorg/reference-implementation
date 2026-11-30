@@ -317,9 +317,6 @@ if(TAPP_REFERENCE_ENABLE_CUBLAS)
 
        set(OZAKI_II_ROOT "${PROJECT_BINARY_DIR}/gemmul8/install")
 
-       file(MAKE_DIRECTORY "${OZAKI_II_ROOT}/include")
-       file(MAKE_DIRECTORY "${OZAKI_II_ROOT}/lib")
-
        ExternalProject_Add(gemmul8_ext
            PREFIX "${PROJECT_BINARY_DIR}/gemmul8"
            GIT_REPOSITORY "https://github.com/RIKEN-RCCS/GEMMul8"
@@ -334,9 +331,7 @@ if(TAPP_REFERENCE_ENABLE_CUBLAS)
             COMMAND ${CMAKE_COMMAND} -E copy_directory
                 "<SOURCE_DIR>/include"
                 "${OZAKI_II_ROOT}/include"
-           BUILD_BYPRODUCTS 
-                "${OZAKI_II_ROOT}/lib/libgemmul8.a"
-                "${OZAKI_II_ROOT}/include/gemmul8.hpp"
+           BUILD_BYPRODUCTS "${OZAKI_II_ROOT}/lib/libgemmul8.a"
        )
 
        file(MAKE_DIRECTORY "${OZAKI_II_ROOT}/include")
@@ -345,8 +340,6 @@ if(TAPP_REFERENCE_ENABLE_CUBLAS)
          IMPORTED_LOCATION "${OZAKI_II_ROOT}/lib/libgemmul8.a"
          INTERFACE_INCLUDE_DIRECTORIES "${OZAKI_II_ROOT}/include"
        )
-
-       add_dependencies(gemmul8 gemmul8_ext)
     endif()
   endif()
 
