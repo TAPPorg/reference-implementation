@@ -286,10 +286,6 @@ if(TAPP_REFERENCE_ENABLE_CUBLAS)
 
   # GEMMul8 (Ozaki-II)
   if(TAPP_OZAKI_EMULATION_VERSION STREQUAL "2")
-     set(OZAKI_II_BACKEND 0 CACHE STRING
-         "FP64 emulation GEMMul8 Backend: 0 = INT8, 1 = FP8")
-     set_property(CACHE OZAKI_II_BACKEND PROPERTY STRINGS 0 1)
-
     if(NOT OZAKI_II_COMPUTE_CAPABILITY)
       message(FATAL_ERROR "OZAKI_II_COMPUTE_CAPABILITY not set; set it to the GPU_ARCH GEMMul8 will be used on (e.g. 80<=)")
     endif()
@@ -316,13 +312,17 @@ if(TAPP_REFERENCE_ENABLE_CUBLAS)
        endif()
 
        set(OZAKI_II_ROOT "${PROJECT_BINARY_DIR}/gemmul8/install")
+       set(OZAKI_II_BACKEND INT8 CACHE STRING
+           "FP64 emulation GEMMul8 Backend: INT8, FP8 or \"INT8 FP8\" for both.")
+       set_property(CACHE OZAKI_II_BACKEND PROPERTY STRINGS "INT8" "FP8" "INT8 FP8")
+
 
        ExternalProject_Add(gemmul8_ext
            PREFIX "${PROJECT_BINARY_DIR}/gemmul8"
            GIT_REPOSITORY "https://github.com/RIKEN-RCCS/GEMMul8"
            GIT_TAG "d8d390125964c7f1c60d5f1e0e5d9656e5614852"
            CONFIGURE_COMMAND true
-           BUILD_COMMAND make -j4 TEMPDIR=${TEMPDIR} BACKEND=cuda CUDA_PATH=${CUDA_PATH} GPU_ARCH=${OZAKI_II_COMPUTE_CAPABILITY} OPS=gemm OZ2_BACKENDS=${OZ2_BACKENDS}
+           BUILD_COMMAND make -j4 TEMPDIR=${TEMPDIR} BACKEND=cuda CUDA_PATH=${CUDA_PATH} GPU_ARCH=${OZAKI_II_COMPUTE_CAPABILITY} OPS=gemm OZ2_BACKENDS=${OZAKI_II_BACKEND}
            BUILD_IN_SOURCE 1
            INSTALL_COMMAND ${CMAKE_COMMAND} -E make_directory "${OZAKI_II_ROOT}/lib"
             COMMAND ${CMAKE_COMMAND} -E copy_if_different
@@ -336,6 +336,7 @@ if(TAPP_REFERENCE_ENABLE_CUBLAS)
 
        file(MAKE_DIRECTORY "${OZAKI_II_ROOT}/include")
        add_library(gemmul8 STATIC IMPORTED GLOBAL)
+       add_dependencies(gemmul8 gemmul8_ext)
        set_target_properties(gemmul8 PROPERTIES
          IMPORTED_LOCATION "${OZAKI_II_ROOT}/lib/libgemmul8.a"
          INTERFACE_INCLUDE_DIRECTORIES "${OZAKI_II_ROOT}/include"
